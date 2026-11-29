@@ -78,13 +78,21 @@ openMotor uses [YAML](https://en.wikipedia.org/wiki/YAML) for data storage. Moto
 The remaining user information, like propellant data and preferences, is stored in plain YAML files in `<AppData>\Local\openMotor` on Windows, `/Users/<username>/Library/Application Support/openMotor` on Mac OS, and `/home/<username>/.local/share/openMotor` on Linux.
 
 ### This fork (srm_1d)
-This fork saves these files in a newer format (0.7.0) than vanilla openMotor 0.6.1 can read, so it keeps them in its own folder, `openMotor-srm1d`, beside vanilla's: `<AppData>\Local\openMotor\openMotor-srm1d` on Windows. On its first run it copies your propellants and preferences from vanilla's folder. It never writes to vanilla's folder. Set the `OPENMOTOR_DATA_DIR` environment variable to use another folder, such as a separate one for a development copy.
+This fork adds the srm_1d transient solver ("srm_1d-transient") beside the quasi-steady solver. Choose it from the Solver menu or the "Solver:" box above the motor editor. A Windows preview build for testers is on the [releases page](https://github.com/eJar0k/openMotor/releases); its tester notes are in [`installers/srm1d_preview_readme.txt`](installers/srm1d_preview_readme.txt).
 
-Motor files saved by this fork are also 0.7.0, so vanilla openMotor can't open them.
+**Preview warnings:**
+- This is an early test build, not an official openMotor release. Its results are preliminary: on the reference motors the startup pressure spike is over-predicted, and the model's calibration has not been re-fitted since this version's solver changes. Don't rely on it for flight or safety decisions.
+- The installer is not signed, so Windows SmartScreen warns ("More info", then "Run anyway"). Some antivirus programs also flag apps built this way.
+- The transient solver needs each propellant's gas transport data (viscosity, conductivity, specific heat; from RPA or CEA at 1000 psi). Three default propellants have it: Hairless Balless, Risky Batman V3 and Stormtrooper 2.1.
+- The first transient run after installing compiles the solver, which takes a minute or two. A run can use 3 GB of memory or more.
+- Motor files saved by this fork are format 0.7.0, so vanilla openMotor 0.6.1 can't open them.
+- Report problems at [srm_1d issues](https://github.com/eJar0k/srm_1d/issues), with the log file `<AppData>\Local\openMotor\openMotor-srm1d\Logs\openMotor.log` and the motor file.
 
-To run a motor headless with a particular solver: `openMotor-srm1d -h --solver srm_1d-transient -o out.csv motor.ric`. Put the motor file last.
+**Data folder:** this fork's files are in a newer format than vanilla openMotor 0.6.1 can read, so it keeps them in its own folder, `<AppData>\Local\openMotor\openMotor-srm1d` on Windows, beside vanilla's. On its first run it copies your propellants and preferences from vanilla's folder and adds the three propellants above. It never writes to vanilla's folder. Set the `OPENMOTOR_DATA_DIR` environment variable to use another folder, such as a separate one for a development copy.
 
-To build the Windows exe with the srm_1d transient solver bundled, run `pyinstaller\build_srm1d_windows.ps1 -Srm1d <srm_1d source> -Python <Python 3.10>` (it needs the MSVC build tools). It makes `dist\openMotor-srm1d\`. Then compile `installers\windows_srm1d.iss` with Inno Setup 6 for an installer that installs beside vanilla openMotor rather than over it.
+**Headless runs:** `openMotor-srm1d -h --solver srm_1d-transient -o out.csv motor.ric` runs a motor with a chosen solver. Put the motor file last.
+
+**Building the Windows app:** run `pyinstalleruild_srm1d_windows.ps1 -Srm1d <srm_1d source> -Version <version> -Python <Python 3.10>`. It needs the MSVC build tools. It makes `dist\openMotor-srm1d\`, with openMotor's and srm_1d's licences and the third-party licences collected from the bundled packages. If Inno Setup 6 or 7 is installed, it also compiles `installers\windows_srm1d.iss` into `dist\openMotor-srm1d-<version>-setup.exe`, which installs beside vanilla openMotor rather than over it. For a release, pass an srm_1d git tag, e.g. `-Srm1d "git+https://github.com/eJar0k/srm_1d@v0.9.0-alpha.1"`.
 
 License
 -------

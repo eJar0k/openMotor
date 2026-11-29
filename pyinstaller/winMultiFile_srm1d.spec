@@ -18,7 +18,7 @@ a = Analysis(['../main.py'],
              pathex=['../'],
              binaries=[],
              datas=[('../resources', 'resources')] + srm1d_datas,
-             hiddenimports=['pywt._extensions._cwt'] + srm1d_imports,
+             hiddenimports=srm1d_imports,
              hookspath=[],
              runtime_hooks=[],
              excludes=[],
@@ -37,6 +37,12 @@ if not srm1d_license:
     raise SystemExit('srm_1d is installed without its LICENSE file')
 a.datas += [('LICENSE-openMotor.txt', os.path.join(SPECPATH, '..', 'LICENSE'), 'DATA'),
             ('LICENSE-srm_1d.txt', str(srm1d_license[0].locate()), 'DATA')]
+
+# Third-party licences, from the installed metadata of what was bundled.
+import sys
+sys.path.insert(0, SPECPATH)
+from collect_licenses import license_toc
+a.datas += license_toc(a, workpath)
 
 pyz = PYZ(a.pure, a.zipped_data,
              cipher=block_cipher)

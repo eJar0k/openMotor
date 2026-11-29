@@ -5,7 +5,11 @@
 ; exe name and .ric handler. Its data folder (preferences, propellants) is
 ; separate too; see uilib/appPaths.py.
 
-#define AppVersion "0.7.0"
+; The release version, normally the srm_1d tag. Override with
+; ISCC /DAppVersion=... (the build script does).
+#ifndef AppVersion
+  #define AppVersion "0.9.0-alpha.1"
+#endif
 
 [Setup]
 ; Never reuse vanilla's AppId (which defaults to its AppName, "openMotor").
@@ -18,17 +22,22 @@ WizardStyle=modern
 DefaultDirName={autopf}\openMotor-srm1d
 DefaultGroupName=openMotor (srm_1d)
 UninstallDisplayIcon={app}\openMotor-srm1d.exe
+OutputDir=../dist
 OutputBaseFilename=openMotor-srm1d-{#AppVersion}-setup
 LicenseFile=../LICENSE
+; The tester notes (warnings, how to report problems), shown before installing.
+InfoBeforeFile=srm1d_preview_readme.txt
 Compression=lzma2
 SolidCompression=yes
 ChangesAssociations=yes
 
 [Files]
 Source: "../dist/openMotor-srm1d/*"; DestDir: "{app}"; Flags: recursesubdirs
+Source: "srm1d_preview_readme.txt"; DestDir: "{app}"; DestName: "README.txt"
 
 [Icons]
 Name: "{group}\openMotor (srm_1d)"; Filename: "{app}\openMotor-srm1d.exe"
+Name: "{group}\Read me"; Filename: "{app}\README.txt"
 
 [Registry]
 ; Add this app to the .ric "Open with" list under its own ProgID. Vanilla's
