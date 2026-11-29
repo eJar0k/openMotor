@@ -17,6 +17,7 @@ class SimulationManager(QObject):
     simulationDone = pyqtSignal(object)
     newSimulationResult = pyqtSignal(object)
     simProgress = pyqtSignal(float)
+    simStatus = pyqtSignal(str)
     simCanceled = pyqtSignal()
 
     def __init__(self):
@@ -24,6 +25,7 @@ class SimulationManager(QObject):
 
         self.progDialog = SimulationProgressDialog()
         self.simProgress.connect(self.progDialog.progressUpdate)
+        self.simStatus.connect(self.progDialog.statusUpdate)
         self.simulationDone.connect(self.progDialog.hide)
         self.progDialog.simulationCanceled.connect(self.cancelSim)
 
@@ -89,8 +91,12 @@ class SimulationManager(QObject):
             logger.log('Simulation succeeded')
             self.newSimulationResult.emit(simRes)
 
-    def updateProgressBar(self, prog):
+    def updateProgressBar(self, prog, status=None):
+        """Solver progress callback. A solver may also pass a ``status`` line,
+        e.g. that it is still starting up, to show above the progress bar."""
         self.simProgress.emit(prog)
+        if status is not None:
+            self.simStatus.emit(status)
         return self.threadStopped
 
     def cancelSim(self):

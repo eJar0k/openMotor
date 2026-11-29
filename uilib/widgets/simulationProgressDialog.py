@@ -8,6 +8,8 @@ class SimulationProgressDialog(QDialog):
 
     simulationCanceled = pyqtSignal()
 
+    DEFAULT_STATUS = 'Running simulation...'
+
     def __init__(self):
         QDialog.__init__(self)
         self.ui = Ui_SimProgressDialog()
@@ -19,6 +21,7 @@ class SimulationProgressDialog(QDialog):
 
     def show(self):
         self.ui.progressBar.setValue(0)
+        self.ui.label.setText(self.DEFAULT_STATUS)
         super().show()
 
     def closeEvent(self, event=None):
@@ -27,3 +30,6 @@ class SimulationProgressDialog(QDialog):
 
     def progressUpdate(self, progress):
         self.ui.progressBar.setValue(int(progress * 100))
+
+    def statusUpdate(self, status):
+        self.ui.label.setText(status)

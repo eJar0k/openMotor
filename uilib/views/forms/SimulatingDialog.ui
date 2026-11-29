@@ -10,19 +10,19 @@
     <x>0</x>
     <y>0</y>
     <width>400</width>
-    <height>100</height>
+    <height>125</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>400</width>
-    <height>100</height>
+    <height>125</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
     <width>400</width>
-    <height>100</height>
+    <height>125</height>
    </size>
   </property>
   <property name="windowTitle">
@@ -40,6 +40,9 @@
     <widget class="QLabel" name="label">
      <property name="text">
       <string>Running simulation...</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
      </property>
     </widget>
    </item>
