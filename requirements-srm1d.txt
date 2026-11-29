@@ -1,0 +1,24 @@
+# Pinned dependencies for the openMotor-srm1d Windows build
+# (pyinstaller/build_srm1d_windows.ps1). These are the versions this fork and
+# srm_1d are developed and tested with. requirements.txt keeps upstream's pins.
+# srm_1d itself is installed separately by the build script.
+
+# Runtime
+ezdxf==1.4.4
+llvmlite==0.46.0
+matplotlib==3.10.6
+numba==0.63.1
+numpy==2.2.6
+platformdirs==4.10.0
+PyQt6==6.7.1
+PyQt6-Qt6==6.7.3
+PyQt6_sip==13.8.0
+PyYAML==6.0.3
+scikit-fmm==2025.6.23
+scikit-image==0.25.2
+scipy==1.15.3
+
+# Build only
+Cython==3.0.11
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10

@@ -10,7 +10,7 @@ from PyQt6.QtCore import Qt
 import motorlib
 from motorlib import simResult, solvers
 from uilib import preferencesManager, propellantManager, pyrogenManager, simulationManager, fileManager, toolManager
-from uilib import importExportManager
+from uilib import importExportManager, appPaths
 import uilib.widgets.mainWindow
 from uilib.logger import logger
 from uilib.fileIO import appVersionStr
@@ -35,6 +35,14 @@ class App(QApplication):
         # run BEFORE the PreferencesManager and PyrogenManager are built: they
         # upgrade saved solver config / the igniter library via the plugin.
         solvers.discover_external_solvers()
+        logger.log('Registered solvers: {}'.format(', '.join(solvers.list_solvers())))
+
+        # This fork keeps its own data folder (uilib.appPaths). On the first
+        # run, bring over the user's propellants and preferences from vanilla.
+        seeded = appPaths.seedFromVanilla()
+        if seeded:
+            logger.log('First run: copied {} from vanilla openMotor ("{}")'.format(
+                ', '.join(seeded), appPaths.vanillaDataDir()))
 
         self.preferencesManager = uilib.preferencesManager.PreferencesManager()
 
@@ -69,7 +77,7 @@ class App(QApplication):
                 sys.exit(1)
             else:
                 motor = self.fileManager.getCurrentMotor()
-                simulationResult = motor.runSimulation()
+                simulationResult = self.runHeadlessSimulation(motor, args)
                 for alert in simulationResult.alerts:
                     print('{} ({}, {}): {}'.format(motorlib.simResult.alertLevelNames[alert.level],
                         motorlib.simResult.alertTypeNames[alert.type],
@@ -102,6 +110,24 @@ class App(QApplication):
                 self.window.ui.resultsWidget.setupGrainChecks(len(self.fileManager.getCurrentMotor().grains), False)
             self.window.show()
             logger.log('Window opened')
+
+    def runHeadlessSimulation(self, motor, args):
+        """Run the motor with the built-in solver, or with the solver named by
+        ``--solver NAME``. Config precedence matches the GUI: the motor's own
+        solver config, else the one saved in preferences."""
+        if '--solver' not in args:
+            return motor.runSimulation()
+        name = args[args.index('--solver') + 1]
+        solver = solvers.get_solver(name)
+        if solver is None:
+            print('Unknown solver "{}". Registered solvers: {}'.format(
+                name, ', '.join(solvers.list_solvers())))
+            sys.exit(1)
+        logger.log('Running headless simulation with solver "{}"'.format(name))
+        config = (getattr(motor, 'solverConfigs', None) or {}).get(name)
+        if not config:
+            config = self.preferencesManager.preferences.getSolverConfig(name) or None
+        return solver.simulate(motor, config=config)
 
     def isDarkMode(self):
         if self.headless:

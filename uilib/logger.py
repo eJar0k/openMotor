@@ -3,7 +3,8 @@ import datetime
 import sys
 import traceback
 import os
-import platformdirs
+
+from .appPaths import logDir
 
 class Logger():
     def __init__(self):
@@ -16,10 +17,7 @@ class Logger():
         self.log('Application started at {}'.format(startDate))
 
     def _openLogFile(self):
-        path = platformdirs.user_log_dir('openMotor', 'openMotor')
-        if not os.path.isdir(path):
-            os.makedirs(path)
-        self._file = open(os.path.join(path, "openMotor.log"), 'a')
+        self._file = open(os.path.join(logDir(), "openMotor.log"), 'a')
 
     def log(self, message):
         self._write('LOG', message)

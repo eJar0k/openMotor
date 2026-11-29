@@ -77,6 +77,15 @@ openMotor uses [YAML](https://en.wikipedia.org/wiki/YAML) for data storage. Moto
 
 The remaining user information, like propellant data and preferences, is stored in plain YAML files in `<AppData>\Local\openMotor` on Windows, `/Users/<username>/Library/Application Support/openMotor` on Mac OS, and `/home/<username>/.local/share/openMotor` on Linux.
 
+### This fork (srm_1d)
+This fork saves these files in a newer format (0.7.0) than vanilla openMotor 0.6.1 can read, so it keeps them in its own folder, `openMotor-srm1d`, beside vanilla's: `<AppData>\Local\openMotor\openMotor-srm1d` on Windows. On its first run it copies your propellants and preferences from vanilla's folder. It never writes to vanilla's folder. Set the `OPENMOTOR_DATA_DIR` environment variable to use another folder, such as a separate one for a development copy.
+
+Motor files saved by this fork are also 0.7.0, so vanilla openMotor can't open them.
+
+To run a motor headless with a particular solver: `openMotor-srm1d -h --solver srm_1d-transient -o out.csv motor.ric`. Put the motor file last.
+
+To build the Windows exe with the srm_1d transient solver bundled, run `pyinstaller\build_srm1d_windows.ps1 -Srm1d <srm_1d source> -Python <Python 3.10>` (it needs the MSVC build tools). It makes `dist\openMotor-srm1d\`. Then compile `installers\windows_srm1d.iss` with Inno Setup 6 for an installer that installs beside vanilla openMotor rather than over it.
+
 License
 -------
 openMotor is released under the GNU GPL v3 license. The source code is distributed so you can build cool stuff with it, and so you don't have to trust the calculations are being done correctly. Check for yourself (and file an issue ticket!) if you doubt the results.

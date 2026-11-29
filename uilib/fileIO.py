@@ -1,12 +1,11 @@
 from enum import Enum
-import os
 
 from PyQt6.QtWidgets import QApplication
 import yaml
-import platformdirs
 
 from motorlib import solvers
 
+from . import appPaths
 from .defaults import DEFAULT_PREFERENCES, DEFAULT_PROPELLANTS, KNSU_PROPS
 from .logger import logger
 
@@ -68,12 +67,9 @@ def loadFile(path, dataType):
 
  # Returns the path that files like preferences and propellant library should be in. Previously, all platforms except
  # Mac OS put these files alongside the executable, but the v0.5.0 added an installer for windows so it makes more
- # sense to use the user's data directory now.
+ # sense to use the user's data directory now. This fork uses its own folder; see appPaths.
 def getConfigPath():
-    path = platformdirs.user_data_dir('openMotor', 'openMotor')
-    if not os.path.isdir(path): # Create directory if it doesn't exist
-        os.mkdir(path)
-    return '{}/'.format(path)
+    return '{}/'.format(appPaths.dataDir())
 
 def passthrough(data):
     return data
