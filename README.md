@@ -92,7 +92,7 @@ This fork adds the srm_1d transient solver ("srm_1d-transient") beside the quasi
 
 **Headless runs:** `openMotor-srm1d -h --solver srm_1d-transient -o out.csv motor.ric` runs a motor with a chosen solver. Put the motor file last.
 
-**Building the Windows app:** run `pyinstalleruild_srm1d_windows.ps1 -Srm1d <srm_1d source> -Version <version> -Python <Python 3.10>`. It needs the MSVC build tools. It makes `dist\openMotor-srm1d\`, with openMotor's and srm_1d's licences and the third-party licences collected from the bundled packages. If Inno Setup 6 or 7 is installed, it also compiles `installers\windows_srm1d.iss` into `dist\openMotor-srm1d-<version>-setup.exe`, which installs beside vanilla openMotor rather than over it. For a release, pass an srm_1d git tag, e.g. `-Srm1d "git+https://github.com/eJar0k/srm_1d@v0.9.0-alpha.1"`.
+**Building the Windows app:** run `pyinstalleruild_srm1d_windows.ps1 -Srm1d <srm_1d source> -Version <version> -Python <Python 3.10>`. It needs the MSVC build tools. It makes `dist\openMotor-srm1d\`, with openMotor's and srm_1d's licences and the third-party licences collected from the bundled packages. If Inno Setup 6 or 7 is installed, it also compiles `installers\windows_srm1d.iss` into `dist\openMotor-srm1d-<version>-setup.exe`, which installs beside vanilla openMotor rather than over it. For a release, pass an srm_1d git tag, e.g. `-Srm1d "git+https://github.com/eJar0k/srm_1d@v0.9.0-alpha.1"`. Build a release from a clean checkout of its tag, such as a `git worktree`, not from a working copy that is running: the build regenerates files in the source tree, and a running copy locks them.
 
 License
 -------
