@@ -19,12 +19,30 @@ def _norm(name):
     return name.lower().replace('_', '-')
 
 
+def _owners():
+    """Top-level name (package, module or ``<name>.libs`` folder) -> the
+    distributions that install it. Built from each distribution's file list:
+    Python 3.10's ``packages_distributions()`` reads only ``top_level.txt``,
+    which many wheels (numpy, scipy, PyQt6, ...) don't have."""
+    owners = {}
+    for dist in metadata.distributions():
+        tops = set((dist.read_text('top_level.txt') or '').split())
+        for f in dist.files or ():
+            first = f.parts[0] if f.parts else ''
+            if not first or first == '..' or first.endswith(('.dist-info', '.egg-info', '.data')):
+                continue
+            tops.add(first.split('.')[0])
+        for top in tops:
+            owners.setdefault(top, set()).add(dist.metadata['Name'])
+    return owners
+
+
 def bundled_distributions(analysis):
     """Names of the installed distributions that own modules or files in the build."""
     tops = {name.split('.')[0] for name, *_ in analysis.pure}
     for dest, *_ in list(analysis.binaries) + list(analysis.datas):
         tops.add(dest.replace('\\', '/').split('/')[0].split('.')[0])
-    owners = metadata.packages_distributions()
+    owners = _owners()
     dists = set()
     for top in tops:
         dists.update(owners.get(top, ()))
@@ -32,14 +50,19 @@ def bundled_distributions(analysis):
 
 
 def _declared_license(meta):
-    for key in ('License-Expression', 'License'):
-        value = (meta.get(key) or '').strip()
-        if value and value.upper() != 'UNKNOWN':
-            first = value.splitlines()[0].strip()
-            return first if len(first) <= 80 else first[:77] + '...'
+    """A one-line licence name: License-Expression, else the licence
+    classifiers, else a short License field."""
+    expression = (meta.get('License-Expression') or '').strip()
+    if expression:
+        return expression
     classifiers = [c.split('::')[-1].strip() for c in meta.get_all('Classifier') or ()
                    if c.startswith('License ::')]
-    return ', '.join(classifiers) or 'not declared'
+    if classifiers:
+        return ', '.join(classifiers)
+    lines = [line.strip() for line in (meta.get('License') or '').splitlines() if line.strip()]
+    if len(lines) == 1 and len(lines[0]) <= 80 and lines[0].upper() != 'UNKNOWN':
+        return lines[0]
+    return 'see the licence files'
 
 
 def license_toc(analysis, workpath):
