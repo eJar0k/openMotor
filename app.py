@@ -14,6 +14,7 @@ from uilib import importExportManager, appPaths
 import uilib.widgets.mainWindow
 from uilib.logger import logger
 from uilib.fileIO import appVersionStr
+from uilib.defaults import SRM1D_PROPELLANTS
 
 class App(QApplication):
     def __init__(self, args):
@@ -48,6 +49,12 @@ class App(QApplication):
 
         self.propellantManager = uilib.propellantManager.PropellantManager()
         self.preferencesManager.preferencesChanged.connect(self.propellantManager.setPreferences)
+        if 'propellants.yaml' in seeded:
+            # Vanilla's library has none of the propellants the transient
+            # solver can run; add them as a fresh library would have them.
+            added = self.propellantManager.addMissing(SRM1D_PROPELLANTS)
+            if added:
+                logger.log('Added srm_1d-ready propellants: {}'.format(', '.join(added)))
 
         self.pyrogenManager = uilib.pyrogenManager.PyrogenManager()
         self.preferencesManager.preferencesChanged.connect(self.pyrogenManager.setPreferences)

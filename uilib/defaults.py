@@ -208,4 +208,75 @@ KNSU_PROPS = {
             ]
 }
 
-DEFAULT_PROPELLANTS = [CL_PROPS, OW_PROPS, KNDX_PROPS, KNSB_PROPS, KNSU_PROPS, WL_PROPS, BT_PROPS]
+# Propellants with RPA frozen gas-transport data (viscosity, conductivity,
+# specific heat), so the srm_1d transient solver can run them out of the box.
+# The other defaults have no transport data and run only in the quasi-steady
+# solver. Hairless Balless: frozen transport from srm_1d motors/hlbltest.transport.yaml
+# (RPA frozen); its effective values are not provided.
+HB_PROPS = {
+            'name': 'Hairless Balless',
+            'density': 1743.8336105936507,
+            'transportVariant': 'frozen',
+            'tabs': [
+                {
+                    'minPressure': 0.0,
+                    'maxPressure': 13790000.000000002,
+                    'a': 0.00027796386499737217,
+                    'n': 0.28,
+                    't': 2733.6,
+                    'm': 27.027,
+                    'k': 1.213,
+                    'mu': 8.382e-05,
+                    'kThermalFrozen': 0.2713,
+                    'cpFrozen': 1838.0,
+                    'kThermalEffective': 0.0,
+                    'cpEffective': 0.0
+                }
+            ]
+}
+RB_PROPS = {
+            'name': 'Risky Batman V3',
+            'density': 1682.0520769611899,
+            'transportVariant': 'frozen',
+            'tabs': [
+                {
+                    'minPressure': 0.0,
+                    'maxPressure': 13100500.000000002,
+                    'a': 5.054532350783141e-06,
+                    'n': 0.456,
+                    't': 2883.66,
+                    'm': 23.7923,
+                    'k': 1.19889,
+                    'mu': 8.604e-05,
+                    'kThermalFrozen': 0.3455,
+                    'cpFrozen': 2052.0,
+                    'kThermalEffective': 0.5038,
+                    'cpEffective': 2468.0
+                }
+            ]
+}
+ST_PROPS = {
+            'name': 'Stormtrooper 2.1',
+            'density': 1832.0965031984122,
+            'transportVariant': 'frozen',
+            'tabs': [
+                {
+                    'minPressure': 0.0,
+                    'maxPressure': 11032000.000000002,
+                    'a': 6.919245093121588e-06,
+                    'n': 0.427909,
+                    't': 2202.0,
+                    'm': 24.50103,
+                    'k': 1.239961,
+                    'mu': 7.285e-05,
+                    'kThermalFrozen': 0.2898,
+                    'cpFrozen': 1621.0,
+                    'kThermalEffective': 0.2898,
+                    'cpEffective': 1621.0
+                }
+            ]
+}
+
+SRM1D_PROPELLANTS = [HB_PROPS, RB_PROPS, ST_PROPS]
+
+DEFAULT_PROPELLANTS = [CL_PROPS, OW_PROPS, KNDX_PROPS, KNSB_PROPS, KNSU_PROPS, WL_PROPS, BT_PROPS] + SRM1D_PROPELLANTS

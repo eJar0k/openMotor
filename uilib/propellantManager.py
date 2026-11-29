@@ -11,6 +11,11 @@ from .fileIO import loadFile, saveFile, fileTypes, getConfigPath
 from .widgets.propellantMenu import PropellantMenu
 from .logger import logger
 
+def missingPropellants(names, candidates):
+    """The propellant dicts in ``candidates`` whose names are not in ``names``."""
+    return [prop for prop in candidates if prop['name'] not in names]
+
+
 class PropellantManager(QObject):
 
     updated = pyqtSignal()
@@ -51,6 +56,15 @@ class PropellantManager(QObject):
             saveFile(destinationPath, propellants, fileTypes.PROPELLANTS)
         except:
             logger.warn('Unable to save propellants!')
+
+    def addMissing(self, propDicts):
+        """Add the propellants in ``propDicts`` that the library doesn't have
+        (matched by name) and save. Returns the names added."""
+        new = missingPropellants(self.getNames(), propDicts)
+        if new:
+            self.propellants.extend(motorlib.propellant.Propellant(prop) for prop in new)
+            self.savePropellants()
+        return [prop['name'] for prop in new]
 
     def getNames(self):
         return [prop.getProperty('name') for prop in self.propellants]
