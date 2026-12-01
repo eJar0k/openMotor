@@ -16,9 +16,15 @@ What it adds
 
 Before you install
 ------------------
-- Windows may say "Windows protected your PC", because this installer is not
-  signed. Click "More info", then "Run anyway". Some antivirus programs also
-  flag apps built this way.
+- Windows: Windows may say "Windows protected your PC", because the installer
+  is not signed. Click "More info", then "Run anyway". Some antivirus
+  programs also flag apps built this way.
+- macOS: the app needs an Apple Silicon Mac (M1 or later) with macOS 12 or
+  later; there is no Intel version. Drag it to Applications. It is not
+  notarized by Apple, so macOS blocks it the first time you open it. Then
+  open System Settings > Privacy & Security, scroll down, click "Open
+  Anyway" next to openMotor-srm1d, and confirm. (On macOS 12 to 14 you can
+  instead Control-click the app, choose Open, then Open again.)
 - It installs beside the official openMotor and does not change it. It keeps
   its own preferences and propellants. On its first start it copies your
   propellants and preferences from the official openMotor, if you have it.
@@ -43,8 +49,11 @@ Using the transient solver
 Reporting problems
 ------------------
 Open an issue at https://github.com/eJar0k/srm_1d/issues and attach:
-- the log file, %LOCALAPPDATA%\openMotor\openMotor-srm1d\Logs\openMotor.log
-  (paste that path into File Explorer's address bar);
+- the log file:
+  - Windows: %LOCALAPPDATA%\openMotor\openMotor-srm1d\Logs\openMotor.log
+    (paste that path into File Explorer's address bar);
+  - macOS: ~/Library/Logs/openMotor-srm1d/openMotor.log
+    (in Finder, choose Go > Go to Folder and paste that path);
 - the motor file (.ric);
 - what you did and what you expected.
 
@@ -53,6 +62,8 @@ Source code and licences
 - openMotor fork (GPL-3.0):
   https://github.com/eJar0k/openMotor/tree/srm1d-v0.9.0-alpha.1
 - srm_1d (MIT): https://github.com/eJar0k/srm_1d/tree/v0.9.0-alpha.1
-The licence texts for these and for the bundled third-party components are
-in the install folder (LICENSE-openMotor.txt, LICENSE-srm_1d.txt and the
-third_party_licenses folder).
+The licence texts for these and for the bundled third-party components
+(LICENSE-openMotor.txt, LICENSE-srm_1d.txt and the third_party_licenses
+folder) are in the install folder on Windows. On macOS they are inside the
+app: Control-click it, choose Show Package Contents, then open
+Contents/Resources.

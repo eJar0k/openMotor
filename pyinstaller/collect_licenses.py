@@ -89,8 +89,12 @@ def license_toc(analysis, workpath):
         if not found:
             missing.append(row)
 
-    python_license = os.path.join(sys.base_prefix, 'LICENSE.txt')
-    if os.path.isfile(python_license):
+    # Windows installs keep Python's licence at the top; macOS and Linux builds
+    # keep it in the standard library folder.
+    candidates = [os.path.join(sys.base_prefix, 'LICENSE.txt'),
+                  os.path.join(sys.base_prefix, 'lib', 'python{}.{}'.format(*sys.version_info[:2]), 'LICENSE.txt')]
+    python_license = next((path for path in candidates if os.path.isfile(path)), None)
+    if python_license:
         version = '{}.{}.{}'.format(*sys.version_info[:3])
         toc.append(('{}/Python-{}/LICENSE.txt'.format(OUT, version), python_license, 'DATA'))
         rows.insert(0, 'Python {}: PSF License'.format(version))

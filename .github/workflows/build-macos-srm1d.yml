@@ -1,0 +1,58 @@
+# Builds the macOS (Apple Silicon) app of openMotor with the srm_1d transient
+# solver, smoke-tests it, and uploads the disk image as a workflow artifact.
+# Numba ships no Intel-Mac wheels, so there is no Intel build.
+name: Build macOS app (srm_1d)
+
+on:
+  push:
+    branches: ['packaging/**']
+    tags: ['srm1d-v*']
+  workflow_dispatch:
+    inputs:
+      srm1d_ref:
+        description: srm_1d tag or commit to bundle
+        default: v0.9.0-alpha.1
+      version:
+        description: Release version for the app and the disk image name
+        default: 0.9.0-alpha.1
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      # The srm_1d tag this branch is built and tested with, and the release
+      # version. Update both for a new release.
+      SRM1D_REF: ${{ inputs.srm1d_ref || 'v0.9.0-alpha.1' }}
+      VERSION: ${{ inputs.version || '0.9.0-alpha.1' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Build the app and disk image
+        run: >-
+          PYTHON=python bash pyinstaller/build_srm1d_macos.sh
+          "git+https://github.com/eJar0k/srm_1d@${SRM1D_REF}" "$VERSION"
+
+      - name: Get srm_1d's motor files for the smoke test
+        uses: actions/checkout@v4
+        with:
+          repository: eJar0k/srm_1d
+          ref: ${{ env.SRM1D_REF }}
+          path: srm_1d-src
+          sparse-checkout: motors
+
+      - name: Smoke test
+        run: bash pyinstaller/smoke_test_macos.sh srm_1d-src/motors/hlbltest.ric
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openMotor-srm1d-${{ env.VERSION }}-macos-arm64
+          path: dist/*.dmg
+          if-no-files-found: error
